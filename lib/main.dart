@@ -252,16 +252,17 @@ class GlobalDispatchService {
       return false;
     }
 
-    final uri = Uri(
-      scheme: 'sms',
-      path: targetE164,
-      queryParameters: <String, String>{'body': body},
-    );
-
-    if (await canLaunchUrl(uri)) {
-      return launchUrl(uri, mode: LaunchMode.externalApplication);
+    final encodedbody = Uri.encodeComponent(body);
+    final smsUri = Uri.parse('sms:$targetE164?body=$encodedBody');
+    final smsToUri = Uri.parse('smsto:$targetE164?body=$encodedBody');
+    
+    try { 
+    if (await launchUrl(smsUri, mode: LaunchMode.externalApplication)) {
+      return true;
     }
-    return false;
+    return await launchUrl(smsToUri, mode: LaunchMode.externalApplication);
+  } catch (_) {
+    return false;     
   }
 }
 
