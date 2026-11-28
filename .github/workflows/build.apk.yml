@@ -33,6 +33,9 @@ jobs:
       - name: Analyze code
         run: flutter analyze --no-fatal-infos
 
+      - name: Create Android platform
+        run: flutter create --platforms=android .
+
       - name: Build release APK
         run: flutter build apk --release
 
