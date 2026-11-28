@@ -255,16 +255,17 @@ class GlobalDispatchService {
     final encodedBody = Uri.encodeComponent(body);
     final smsUri = Uri.parse('sms:$targetE164?body=$encodedBody');
     final smsToUri = Uri.parse('smsto:$targetE164?body=$encodedBody');
-    
-    try { 
+
+    try {
       if (await launchUrl(smsUri, mode: LaunchMode.externalApplication)) {
         return true;
       }
       return await launchUrl(smsToUri, mode: LaunchMode.externalApplication);
     } catch (_) {
-      return false;     
+      return false;
     }
   }
+}
 
 class QuickDispatchScreen extends StatefulWidget {
   const QuickDispatchScreen({super.key});
@@ -752,4 +753,3 @@ class _QuickDispatchScreenState extends State<QuickDispatchScreen> {
     );
   }
 }
-}  
