@@ -29,7 +29,6 @@ class GeminosenDApp extends StatelessWidget {
   }
 }
 
-/// ช่องทางการส่ง: ผสมผสาน SMS, MMS, และโหมดออฟไลน์/คิวรอส่งต่อ
 enum DispatchChannel {
   sms('SMS ด่วน (คลาสสิก/เสถียร)'),
   mms('MMS + แนบพิกัด/สื่อ'),
@@ -69,10 +68,10 @@ class GeoLocationRecord {
     this.accuracyMeters,
   });
 
-  String toGeoUri() => 'geo:$latitude,$longitude?q=$latitude,$longitude(GeminosenD)';
+  String toGeoUri() =>
+      'geo:$latitude,$longitude?q=$latitude,$longitude(GeminosenD)';
 
-  String toGoogleMapsUrl() =>
-      'https://maps.google.com/?q=$latitude,$longitude';
+  String toGoogleMapsUrl() => 'https://maps.google.com/?q=$latitude,$longitude';
 }
 
 class GlobalIncidentLog {
@@ -116,7 +115,6 @@ class GlobalIncidentLog {
           ? '${contactName!.trim()} ($targetE164)'
           : targetE164;
 
-  /// ข้อความที่ส่งออกไปยังผู้รับ (รวมหัวข้อบอกความเร่งด่วน + พิกัดสากล)
   String buildOutgoingPayload() {
     final tag = switch (urgency) {
       UrgencyLevel.emergency => '[GEMINOSEND-SOS|CRITICAL]',
@@ -136,7 +134,6 @@ class GlobalIncidentLog {
     return '$tag [$mode/${channel.name.toUpperCase()}] TO:$targetE164 -> ${notepadText.trim()} | $locStr$mmsNote';
   }
 
-  /// รูปแบบบันทึกลง Notepad มาตรฐานสากล
   String toNotepadEntry() {
     final locLine = location != null
         ? '${location!.latitude.toStringAsFixed(6)}, ${location!.longitude.toStringAsFixed(6)} [${location!.source}] | ${location!.toGeoUri()}'
@@ -281,7 +278,7 @@ class _QuickDispatchScreenState extends State<QuickDispatchScreen> {
   final TextEditingController _lngController =
       TextEditingController(text: '100.501762');
 
-  final List> _contacts = const [
+  final List> _contacts = [
     {'name': 'ครอบครัว (ด่วน)', 'phone': '0812345678'},
     {'name': 'ผู้ประสานงาน', 'phone': '0898765432'},
     {'name': 'หน่วยกู้ภัย/สำรอง', 'phone': '1669'},
@@ -337,7 +334,6 @@ class _QuickDispatchScreenState extends State<QuickDispatchScreen> {
     });
   }
 
-  /// โหมดปุ่มเดียวฉุกเฉิน: จับเวลา + พิกัด + บันทึก Notepad ทันที ใช้เบอร์ที่เลือก/พิมพ์ หรือเบอร์ฉุกเฉินสำรอง
   Future<void> _oneTapEmergencySos() async {
     final rawPhone = _phoneController.text.trim().isNotEmpty
         ? _phoneController.text.trim()
@@ -454,7 +450,6 @@ class _QuickDispatchScreenState extends State<QuickDispatchScreen> {
     }
   }
 
-  /// ส่งซ้ำรายการที่ค้างอยู่ในคิว/บันทึก
   Future<void> _retryLog(GlobalIncidentLog log) async {
     setState(() => _isBusy = true);
     final launched = await _service.launchSmsOrMmsComposer(
@@ -501,7 +496,6 @@ class _QuickDispatchScreenState extends State<QuickDispatchScreen> {
       body: ListView(
         padding: const EdgeInsets.all(14),
         children: [
-          // ปุ่มเดียวฉุกเฉิน (One-Tap SOS) เพื่อความเร็วในนาทีเร่งด่วน
           FilledButton.icon(
             style: FilledButton.styleFrom(
               backgroundColor: Colors.red.shade700,
@@ -516,8 +510,6 @@ class _QuickDispatchScreenState extends State<QuickDispatchScreen> {
             ),
           ),
           const SizedBox(height: 10),
-
-          // แถบสถานะชัดเจนใน 3 วินาที
           Card(
             child: Padding(
               padding: const EdgeInsets.all(12),
@@ -534,7 +526,9 @@ class _QuickDispatchScreenState extends State<QuickDispatchScreen> {
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        _isOnline ? 'ONLINE' : 'OFFLINE (ออฟไลน์ก็บันทึก/เข้าคิวได้)',
+                        _isOnline
+                            ? 'ONLINE'
+                            : 'OFFLINE (ออฟไลน์ก็บันทึก/เข้าคิวได้)',
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                       const Spacer(),
@@ -561,7 +555,6 @@ class _QuickDispatchScreenState extends State<QuickDispatchScreen> {
             ),
           ),
           const SizedBox(height: 10),
-
           const Text('1. รายชื่อในเครื่อง หรือ กดหมายเลขตรง (E.164)',
               style: TextStyle(fontWeight: FontWeight.bold)),
           const SizedBox(height: 6),
@@ -599,7 +592,6 @@ class _QuickDispatchScreenState extends State<QuickDispatchScreen> {
             },
           ),
           const SizedBox(height: 12),
-
           const Text('2. ระดับความเร่งด่วน',
               style: TextStyle(fontWeight: FontWeight.bold)),
           const SizedBox(height: 6),
@@ -615,7 +607,6 @@ class _QuickDispatchScreenState extends State<QuickDispatchScreen> {
                 setState(() => _selectedUrgency = set.first),
           ),
           const SizedBox(height: 12),
-
           const Text('3. ช่องทางการส่ง (SMS + MMS + Offline Queue)',
               style: TextStyle(fontWeight: FontWeight.bold)),
           const SizedBox(height: 6),
@@ -643,7 +634,6 @@ class _QuickDispatchScreenState extends State<QuickDispatchScreen> {
             ),
           ],
           const SizedBox(height: 12),
-
           const Text('4. พิกัดสถานที่ (ดึงอัตโนมัติ / แก้ไขได้เมื่อออฟไลน์)',
               style: TextStyle(fontWeight: FontWeight.bold)),
           const SizedBox(height: 6),
@@ -675,7 +665,6 @@ class _QuickDispatchScreenState extends State<QuickDispatchScreen> {
             ],
           ),
           const SizedBox(height: 12),
-
           const Text('5. ข้อความด่วน & บันทึกลง Notepad',
               style: TextStyle(fontWeight: FontWeight.bold)),
           const SizedBox(height: 6),
@@ -688,7 +677,6 @@ class _QuickDispatchScreenState extends State<QuickDispatchScreen> {
             ),
           ),
           const SizedBox(height: 14),
-
           FilledButton.icon(
             onPressed: _isBusy ? null : _dispatchNow,
             icon: const Icon(Icons.send),
@@ -700,7 +688,6 @@ class _QuickDispatchScreenState extends State<QuickDispatchScreen> {
               ),
             ),
           ),
-
           if (_notepadFilePath != null) ...[
             const SizedBox(height: 8),
             Text(
@@ -708,14 +695,12 @@ class _QuickDispatchScreenState extends State<QuickDispatchScreen> {
               style: const TextStyle(fontSize: 11, color: Colors.white70),
             ),
           ],
-
           const SizedBox(height: 18),
           Text(
             'ประวัติบันทึก Notepad & คิวส่ง (${_logs.length})',
             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
           ),
           const SizedBox(height: 8),
-
           ..._logs.map(
             (log) => Card(
               margin: const EdgeInsets.only(bottom: 10),
