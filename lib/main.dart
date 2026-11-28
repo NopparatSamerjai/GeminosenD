@@ -29,6 +29,13 @@ class GeminosenDApp extends StatelessWidget {
   }
 }
 
+class QuickContact {
+  final String name;
+  final String phone;
+
+  const QuickContact({required this.name, required this.phone});
+}
+
 enum DispatchChannel {
   sms('SMS ด่วน (คลาสสิก/เสถียร)'),
   mms('MMS + แนบพิกัด/สื่อ'),
@@ -278,10 +285,10 @@ class _QuickDispatchScreenState extends State<QuickDispatchScreen> {
   final TextEditingController _lngController =
       TextEditingController(text: '100.501762');
 
-  final List> _contacts = [
-    {'name': 'ครอบครัว (ด่วน)', 'phone': '0812345678'},
-    {'name': 'ผู้ประสานงาน', 'phone': '0898765432'},
-    {'name': 'หน่วยกู้ภัย/สำรอง', 'phone': '1669'},
+  final List<QuickContact> _contacts = const [
+    QuickContact(name: 'ครอบครัว (ด่วน)', phone: '0812345678'),
+    QuickContact(name: 'ผู้ประสานงาน', phone: '0898765432'),
+    QuickContact(name: 'หน่วยกู้ภัย/สำรอง', phone: '1669'),
   ];
 
   String? _selectedContactName;
@@ -562,15 +569,15 @@ class _QuickDispatchScreenState extends State<QuickDispatchScreen> {
             spacing: 8,
             runSpacing: 6,
             children: _contacts.map((c) {
-              final selected = _selectedContactName == c['name'] &&
-                  _phoneController.text.trim() == c['phone'];
+              final selected = _selectedContactName == c.name &&
+                  _phoneController.text.trim() == c.phone;
               return ChoiceChip(
-                label: Text('${c['name']} (${c['phone']})'),
+                label: Text('${c.name} (${c.phone})'),
                 selected: selected,
                 onSelected: (_) {
                   setState(() {
-                    _selectedContactName = c['name'];
-                    _phoneController.text = c['phone']!;
+                    _selectedContactName = c.name;
+                    _phoneController.text = c.phone;
                   });
                 },
               );
