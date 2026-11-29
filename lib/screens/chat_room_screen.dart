@@ -39,6 +39,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
   UrgencyLevel _urgency = UrgencyLevel.normal;
   DispatchChannel _channel = DispatchChannel.sms;
   bool _isOnline = true;
+  bool _includeLocation = true;
   String _locationSource = 'GPS-SATELLITE';
   MediaAttachmentDraft? _attachment;
   String? _statusBanner;
@@ -234,6 +235,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                   onPressed: () {
                     setState(() {
                       _locationSource = tempSource;
+                      _includeLocation = true;
                       _statusBanner =
                           'อัปเดตพิกัด ($_locationSource): ${_latCtrl.text}, ${_lngCtrl.text}';
                     });
@@ -309,7 +311,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
   }
 
   Future<void> _recordAndDispatch({required bool queueOfflineOnly}) async {
-    final loc = _buildLocation();
+    final loc = _includeLocation ? _buildLocation() : null;
     final effectiveChannel =
         queueOfflineOnly ? DispatchChannel.offlineQueue : _channel;
 
@@ -336,7 +338,9 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
 
     String nextBanner;
     if (queueOfflineOnly) {
-      nextBanner = 'บันทึกลงคิวออฟไลน์และ Notepad เรียบร้อย (${log.logId})';
+      nextBanner = _includeLocation
+          ? 'บันทึกลงคิวออฟไลน์และ Notepad พร้อมพิกัดแล้ว (${log.logId})'
+          : 'บันทึกลงคิวออฟไลน์และ Notepad แบบไม่ระบุพิกัดแล้ว (${log.logId})';
     } else if (smsUri == null) {
       nextBanner = 'บันทึกเหตุการณ์แล้ว (${log.logId}) • เบอร์ปลายทางไม่ถูกต้อง';
     } else {
@@ -346,7 +350,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
           mode: LaunchMode.externalApplication,
         );
         nextBanner = opened
-            ? 'เปิดแอป SMS แล้ว (${log.logId}) • ตรวจข้อความและกดส่งในแอป SMS'
+            ? 'เปิดแอป SMS แล้ว (${log.logId}) • ${_includeLocation ? "แนบพิกัดไปด้วย" : "ไม่ระบุพิกัด"}'
             : 'บันทึกเหตุการณ์แล้ว (${log.logId}) • เครื่องไม่รองรับการเปิดแอป SMS อัตโนมัติ';
       } catch (e) {
         nextBanner =
@@ -488,8 +492,30 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                       labelStyle: TextStyle(color: fg, fontSize: 12),
                       onSelected: (v) => setState(() => _isOnline = !v),
                     ),
+                    FilterChip(
+                      avatar: Icon(
+                        _includeLocation
+                            ? Icons.location_on
+                            : Icons.location_off,
+                        size: 16,
+                        color: _includeLocation ? accent : subFg,
+                      ),
+                      label: Text(
+                        _includeLocation ? 'บอกพิกัด' : 'ไม่บอกพิกัด',
+                      ),
+                      selected: _includeLocation,
+                      selectedColor: accent.withValues(alpha: 0.25),
+                      labelStyle: TextStyle(
+                        color: fg,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 12,
+                      ),
+                      onSelected: (v) => setState(() => _includeLocation = v),
+                    ),
                     Text(
-                      'พิกัด: ${_latCtrl.text}, ${_lngCtrl.text} ($_locationSource)',
+                      _includeLocation
+                          ? 'พิกัด: ${_latCtrl.text}, ${_lngCtrl.text} ($_locationSource)'
+                          : 'โหมดไม่ระบุพิกัด (ใจเขาใจเรา)',
                       style: TextStyle(color: subFg, fontSize: 11),
                     ),
                   ],
@@ -553,7 +579,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                                 color: accent.withValues(alpha: 0.35)),
                           ),
                           child: Text(
-                            'พร้อมบันทึกข้อความ พิกัด และเหตุการณ์สำหรับ ${widget.contact.name}\nกดปุ่ม + เพื่อแนบพิกัดหรือสื่อ แล้วส่ง/บันทึกออฟไลน์ได้ทันที',
+                            'พร้อมบันทึกข้อความ พิกัด และเหตุการณ์สำหรับ ${widget.contact.name}\nเลือก "บอกพิกัด" หรือ "ไม่บอกพิกัด" ด้านบน แล้วส่งหรือบันทึกได้ทันที',
                             textAlign: TextAlign.center,
                             style: TextStyle(color: subFg),
                           ),
@@ -612,14 +638,13 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                                         widget.appearance.messageFontScale,
                                   ),
                                 ),
-                                if (item.location != null) ...[
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    'พิกัด: ${item.location!.latitude.toStringAsFixed(6)}, ${item.location!.longitude.toStringAsFixed(6)} (${item.location!.source})',
-                                    style:
-                                        TextStyle(color: subFg, fontSize: 11),
-                                  ),
-                                ],
+                                const SizedBox(height: 6),
+                                Text(
+                                  item.location != null
+                                      ? 'พิกัด: ${item.location!.latitude.toStringAsFixed(6)}, ${item.location!.longitude.toStringAsFixed(6)} (${item.location!.source})'
+                                      : 'ไม่ได้แนบพิกัด',
+                                  style: TextStyle(color: subFg, fontSize: 11),
+                                ),
                               ],
                             ),
                           );
