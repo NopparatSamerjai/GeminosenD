@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../models/account_sync_profile.dart';
 import '../models/incident_log.dart';
 import '../models/room_appearance_config.dart';
@@ -307,7 +308,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
     pathCtrl.dispose();
   }
 
-  void _recordAndDispatch({required bool queueOfflineOnly}) {
+  Future<void> _recordAndDispatch({required bool queueOfflineOnly}) async {
     final loc = _buildLocation();
     final effectiveChannel =
         queueOfflineOnly ? DispatchChannel.offlineQueue : _channel;
@@ -333,12 +334,31 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
 
     widget.onAddLog(log);
 
+    String nextBanner;
+    if (queueOfflineOnly) {
+      nextBanner = 'บันทึกลงคิวออฟไลน์และ Notepad เรียบร้อย (${log.logId})';
+    } else if (smsUri == null) {
+      nextBanner = 'บันทึกเหตุการณ์แล้ว (${log.logId}) • เบอร์ปลายทางไม่ถูกต้อง';
+    } else {
+      try {
+        final opened = await launchUrl(
+          smsUri,
+          mode: LaunchMode.externalApplication,
+        );
+        nextBanner = opened
+            ? 'เปิดแอป SMS แล้ว (${log.logId}) • ตรวจข้อความและกดส่งในแอป SMS'
+            : 'บันทึกเหตุการณ์แล้ว (${log.logId}) • เครื่องไม่รองรับการเปิดแอป SMS อัตโนมัติ';
+      } catch (e) {
+        nextBanner =
+            'บันทึกเหตุการณ์แล้ว (${log.logId}) • เปิดแอป SMS ไม่สำเร็จ: $e';
+      }
+    }
+
+    if (!mounted) return;
     setState(() {
       _messageCtrl.clear();
       _attachment = null;
-      _statusBanner = queueOfflineOnly
-          ? 'บันทึกลงคิวออฟไลน์และ Notepad เรียบร้อย (${log.logId})'
-          : 'บันทึกเหตุการณ์แล้ว (${log.logId}) • URI พร้อมส่ง: ${smsUri?.toString() ?? "บันทึกในเครื่อง"}';
+      _statusBanner = nextBanner;
     });
   }
 
@@ -654,7 +674,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                         icon: Icon(Icons.save_alt, color: subFg),
                       ),
                       IconButton(
-                        tooltip: 'บันทึกและเตรียมส่งออก',
+                        tooltip: 'บันทึกและเปิดแอป SMS',
                         onPressed: () =>
                             _recordAndDispatch(queueOfflineOnly: false),
                         icon: Icon(Icons.send, color: accent),
